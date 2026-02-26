@@ -1,0 +1,361 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "Full rebuild of all frontend pages and backend with correct integration and earthy green/amber theme",
+  "requirements": [
+    {
+      "id": "REQ-39",
+      "summary": "Rebuild useQueries.ts with all React Query hooks correctly unwrapping backend variant/option responses",
+      "acceptanceCriteria": [
+        "All hooks correctly unwrap backend variant (#ok/#err) and option (null/some) responses",
+        "useAgentListQuery returns a populated array of agents when agents exist",
+        "useCreateAgentByManagerMutation invalidates the agent list query on success",
+        "useUpdateAgentStatusMutation invalidates the agent list query on success",
+        "useUpdateApplicationStatusMutation invalidates the application list query on success",
+        "useAgentLoginMutation and useAgentLoginWithPhoneMutation both call saveAgentSession on success",
+        "No hook reads from or writes to localStorage or sessionStorage for data storage"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/hooks/useQueries.ts",
+          "operation": "modify",
+          "description": "Rebuild all React Query hooks from scratch: useAgentListQuery (unwraps backend response correctly), useApplicationListQuery, useAgentLoginMutation (unwraps #ok/#err variant, calls saveAgentSession on success), useAgentLoginWithPhoneMutation (unwraps variant, calls saveAgentSession), useRegisterAgentMutation, useCreateAgentByManagerMutation (invalidates agent list on success), useSubmitFarmerApplicationMutation, useGetApplicationByAckNumberQuery (unwraps option response), useUpdateAgentStatusMutation (invalidates agent list), useUpdateApplicationStatusMutation (invalidates application list), useManagerOtpMutation, useVerifyManagerOtpMutation (unwraps #ok/#err variant). All error handling must surface backend error messages clearly. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-40",
+      "summary": "Rebuild auth.ts for session management using sessionStorage exclusively for session tokens",
+      "acceptanceCriteria": [
+        "saveAgentSession and getAgentSession correctly persist and retrieve agent session data",
+        "saveManagerSession and getManagerSession correctly persist and retrieve manager session data",
+        "No agent or application data (lists, records) is stored in sessionStorage or localStorage",
+        "generateAgentId produces a unique string with AID prefix"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/lib/auth.ts",
+          "operation": "modify",
+          "description": "Rebuild session management utilities from scratch: implement saveAgentSession, getAgentSession, clearAgentSession for agent sessions (store only session tokens, not full agent data); implement saveManagerSession, getManagerSession, clearManagerSession for manager sessions; include hashPassword utility for client-side password hashing; include generateAgentId utility that produces unique IDs with 'AID' prefix + timestamp + random digits. All session storage must use sessionStorage exclusively and store only minimal session identifiers."
+        }
+      ]
+    },
+    {
+      "id": "REQ-41",
+      "summary": "Rebuild AgentSignup.tsx with registration form and prominent Agent ID display after submission",
+      "acceptanceCriteria": [
+        "Form validates all fields before submission",
+        "Generated Agent ID is displayed prominently after successful signup",
+        "Success message 'Your account has been submitted for approval...' is shown",
+        "Backend registerAgent is called; no data is stored in localStorage/sessionStorage"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/AgentSignup.tsx",
+          "operation": "modify",
+          "description": "Rebuild registration form from scratch with fields: Full Name, Mobile Number, Email, Password, Confirm Password. On submission, generate a unique Agent ID client-side using generateAgentId from auth.ts, hash the password, call useRegisterAgentMutation with all required fields. After successful submission, display the generated Agent ID prominently with a copy button and show the message 'Your account has been submitted for approval. Please wait for manager approval before logging in.' Apply earthy green primary buttons and warm amber accents. Include form validation for all fields. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-42",
+      "summary": "Rebuild AgentLogin.tsx with two-tab login (Agent ID + OTP and Phone + Password) and Manager Login link",
+      "acceptanceCriteria": [
+        "Two tabs are visible: 'Agent ID + OTP' and 'Phone + Password'",
+        "Each tab calls the correct backend mutation hook",
+        "Session is saved and user is redirected to dashboard on success",
+        "Error messages shown for all failure cases",
+        "Manager Login link is prominently visible",
+        "OTP and password values are never shown or pre-filled"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/AgentLogin.tsx",
+          "operation": "modify",
+          "description": "Rebuild with two tabs: 'Agent ID + OTP' tab with inputs for Agent ID and 6-digit OTP (type password), and 'Phone + Password' tab with inputs for phone number and password (type password). Tab 1 calls useAgentLoginMutation, tab 2 calls useAgentLoginWithPhoneMutation. On success, save agent session via saveAgentSession and navigate to /agent-dashboard. Display error messages for agent not found, pending approval, rejected, or wrong credentials. Include a clearly visible 'Manager Login' link navigating to /manager-login. Never display, hint, or pre-fill OTP '696900' or password 'PRASANTA@2026'. Apply earthy green theme. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-43",
+      "summary": "Rebuild AgentDashboard.tsx with welcome banner and navigation cards",
+      "acceptanceCriteria": [
+        "Welcome banner displays agent name and Agent ID from session",
+        "Three navigation cards are present: Submit New Farmer EKYC, Check Application Status, Logout",
+        "Logout clears session and redirects to login"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/AgentDashboard.tsx",
+          "operation": "modify",
+          "description": "Rebuild from scratch: display a welcome banner showing the agent's name and Agent ID retrieved from getAgentSession. Provide three navigation cards: 'Submit New Farmer EKYC' linking to /submit-ekyc, 'Check Application Status' linking to /check-status, and 'Logout' button that calls clearAgentSession and redirects to /agent-login. Apply earthy green and warm amber palette to cards and buttons. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-44",
+      "summary": "Rebuild SubmitFarmerEKYC.tsx with complete farmer EKYC form and file inputs",
+      "acceptanceCriteria": [
+        "All required fields are present and validated",
+        "File inputs for Identity Proof, Address Proof, Supporting Documents are present",
+        "Backend submitFarmerApplication is called on submit",
+        "On success, user is navigated to the Acknowledgment Screen with the acknowledgment number"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/SubmitFarmerEKYC.tsx",
+          "operation": "modify",
+          "description": "Rebuild from scratch with form fields: Farmer Name, Mobile Number, Address (Street, City, State, Pincode), Aadhaar Number, PAN Number, Other Details. Include file inputs for Identity Proof, Address Proof, and Supporting Documents. On submission, retrieve agentId from getAgentSession, call useSubmitFarmerApplicationMutation with all form data. On success, navigate to /acknowledgment passing the returned 14-digit acknowledgment number via query param or state. Include form validation. Apply earthy green theme. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-45",
+      "summary": "Rebuild AcknowledgmentScreen.tsx to prominently display the 14-digit acknowledgment number",
+      "acceptanceCriteria": [
+        "Acknowledgment number is displayed prominently",
+        "Copy button copies the acknowledgment number to clipboard",
+        "Return to Dashboard button navigates to the Agent Dashboard"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/AcknowledgmentScreen.tsx",
+          "operation": "modify",
+          "description": "Rebuild from scratch: prominently display the 14-digit acknowledgment number received from the EKYC submission (e.g., 'Acknowledgment Number: 48392017456382'). Include a success message, a 'Copy' button that copies the acknowledgment number to clipboard, and a 'Return to Dashboard' button linking to /agent-dashboard. Apply earthy green and warm amber palette. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-46",
+      "summary": "Rebuild CheckApplicationStatus.tsx to search by acknowledgment number and display status",
+      "acceptanceCriteria": [
+        "Acknowledgment number input and Search button are present",
+        "Backend getApplicationByAckNumber is called on search",
+        "Farmer name, submission date, and colored status badge are displayed",
+        "Not-found and error states are handled with clear messages"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/CheckApplicationStatus.tsx",
+          "operation": "modify",
+          "description": "Rebuild from scratch: provide an input for a 14-digit acknowledgment number and a 'Search' button. On submission, call useGetApplicationByAckNumberQuery with the entered acknowledgment number. Display the farmer name, submission date formatted via formatDateTime from utils.ts, and current status using a StatusBadge component (Pending/Approved/Rejected with amber/green/red colors). Show appropriate messages for not-found or error states. Apply earthy green theme. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-47",
+      "summary": "Rebuild ManagerLogin.tsx with two-step OTP flow",
+      "acceptanceCriteria": [
+        "Step 1 shows email input pre-filled with 'sansubasu34@gmail.com' and Send OTP button",
+        "Step 2 shows 6-digit OTP input and Verify OTP button",
+        "Manager session is saved and user redirected to dashboard on success",
+        "Error messages shown for wrong email, invalid OTP, expired OTP",
+        "OTP value is never displayed anywhere on screen"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/ManagerLogin.tsx",
+          "operation": "modify",
+          "description": "Rebuild with two-step OTP flow. Step 1: show email input pre-filled with 'sansubasu34@gmail.com' and a 'Send OTP' button that calls useManagerOtpMutation. Step 2: show a 6-digit OTP input (type password) and a 'Verify OTP' button that calls useVerifyManagerOtpMutation. On success, save the manager session via saveManagerSession and redirect to /manager-dashboard. Display clear error messages for wrong email, invalid OTP, or expired OTP. Never display, hint, pre-fill, or log OTP value '123456' on screen. Apply earthy green theme. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-48",
+      "summary": "Rebuild ManagerDashboard.tsx with live stats cards and navigation",
+      "acceptanceCriteria": [
+        "All four stats cards display actual numeric counts (not loading placeholders)",
+        "Counts are derived from the agent and application list queries",
+        "Navigation cards link to Agent Approval, Farmer Application Approval, Create Agent Account",
+        "Logout clears manager session and redirects to manager login"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/ManagerDashboard.tsx",
+          "operation": "modify",
+          "description": "Rebuild from scratch: display four stats cards — Total Agents, Agents Pending Approval, Total Applications, Applications Pending Review — using live counts derived from useAgentListQuery and useApplicationListQuery. Calculate pending counts by filtering agents with status=pending and applications with status=pending. Provide navigation cards linking to /agent-approval (Agent Approval), /application-approval (Farmer Application Approval), /create-agent (Create Agent Account), and a Logout button that calls clearManagerSession and redirects to /manager-login. Apply earthy green and warm amber palette. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-49",
+      "summary": "Rebuild AgentApproval.tsx to list all agents with approve/reject actions and auto-refresh",
+      "acceptanceCriteria": [
+        "All registered agents are displayed including newly pending agents",
+        "Approve and Reject buttons are present on each row",
+        "After approve/reject the list refreshes automatically with the updated status",
+        "Search/filter input is present"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/AgentApproval.tsx",
+          "operation": "modify",
+          "description": "Rebuild from scratch: fetch all agents using useAgentListQuery and display them in a list/table with columns for Name, Mobile, Email, Signup Date (formatted), and Status (using StatusBadge component). Each row includes Approve and Reject buttons that call useUpdateAgentStatusMutation with the agent's ID and new status. After any approve/reject action, the agent list query must be invalidated automatically (configured in the mutation hook). Include a search/filter input to filter agents by name, mobile, or email. Apply earthy green theme. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-50",
+      "summary": "Rebuild FarmerApplicationApproval.tsx to list and review all applications with approve/reject actions",
+      "acceptanceCriteria": [
+        "All submitted applications are listed with required columns",
+        "Clicking a row shows a detail view with all farmer details and document names",
+        "Approve and Reject buttons are present in the detail view",
+        "After approve/reject the list refreshes automatically"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/FarmerApplicationApproval.tsx",
+          "operation": "modify",
+          "description": "Rebuild from scratch: fetch all applications using useApplicationListQuery and display them in a list/table with columns for Acknowledgment Number, Farmer Name, Agent Name (from agentId), Submission Date (formatted), and Status (using StatusBadge component). Clicking a row expands or navigates to a detail view showing all farmer fields (name, mobile, address, aadhaar, PAN, other details), uploaded document names from documentReferences array, and Approve/Reject buttons that call useUpdateApplicationStatusMutation. After any action, the application list query must be invalidated automatically. Apply earthy green theme. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-51",
+      "summary": "Rebuild CreateAgentAccount.tsx to create pre-approved agents and display generated Agent ID",
+      "acceptanceCriteria": [
+        "Form has Full Name, Mobile Number, Email, Password fields",
+        "Backend createAgentByManager is called on submission",
+        "Generated Agent ID is displayed prominently with a Copy button on success",
+        "Credentials (name, mobile, email) are shown alongside the Agent ID",
+        "Error messages shown for duplicate mobile/email or missing fields"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/CreateAgentAccount.tsx",
+          "operation": "modify",
+          "description": "Rebuild from scratch: provide a form with fields Full Name, Mobile Number, Email, and Password. On submission, hash the password using hashPassword from auth.ts and call useCreateAgentByManagerMutation with all fields. On success, prominently display the generated Agent ID returned from the backend along with the entered credentials (name, mobile, email) and include a 'Copy Agent ID' button. Display error messages for duplicate mobile/email or missing fields. Apply earthy green theme. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-52",
+      "summary": "Rebuild Layout.tsx with sticky navigation bar and earthy green/amber palette",
+      "acceptanceCriteria": [
+        "Header shows 'Farmer EKYC' app name",
+        "Logged-in user role badge is displayed",
+        "Logout button is present in the header",
+        "Header uses earthy green colors consistent with the design palette"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/Layout.tsx",
+          "operation": "modify",
+          "description": "Rebuild from scratch: create a sticky top navigation bar showing the app name 'Farmer EKYC', the logged-in user's role badge (Agent or Manager derived from session), and a Logout button that clears the appropriate session and redirects to the appropriate login page. Apply the earthy green and warm amber palette to the header and include a footer with branding. Use Tailwind utility classes referencing the custom color tokens. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-53",
+      "summary": "Update index.css and tailwind.config.js to define vivid earthy green and warm amber color tokens",
+      "acceptanceCriteria": [
+        "CSS custom properties define a rich deep forest green as the primary color",
+        "CSS custom properties define a warm golden amber as the accent color",
+        "Tailwind classes like bg-primary and bg-accent render visibly green and amber respectively",
+        "Colors are not near-white, near-grey, or washed-out"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/index.css",
+          "operation": "modify",
+          "description": "Update the CSS custom properties for color tokens to define vivid, saturated OKLCH or HSL values. Primary green must be a rich deep forest green (e.g., hsl(130, 45%, 28%) for light mode, hsl(130, 50%, 35%) for dark mode). Accent amber must be a warm golden amber (e.g., hsl(38, 92%, 48%) for light mode, hsl(38, 88%, 55%) for dark mode). Ensure all color values are clearly distinguishable and colorful, not near-white or near-grey. Map --primary, --primary-foreground, --accent, --accent-foreground to these values. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/tailwind.config.js",
+          "operation": "modify",
+          "description": "Update the Tailwind theme configuration to map color tokens (primary, accent, etc.) to the CSS custom properties defined in index.css. Ensure that Tailwind utility classes like bg-primary, bg-accent, text-primary, text-accent produce visibly green and amber results. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-54",
+      "summary": "Apply earthy green and warm amber palette consistently across all rebuilt pages",
+      "acceptanceCriteria": [
+        "Every page uses earthy greens and warm ambers as primary and accent colors",
+        "Buttons, headers, cards, badges, and navigation bar all reflect the vibrant palette",
+        "Status badges use distinct colors: amber for pending, green for approved, red for rejected",
+        "No page appears muted, monochrome, or predominantly white/grey"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/AgentSignup.tsx",
+          "operation": "modify",
+          "description": "Apply the earthy green and warm amber color palette: use bg-primary for primary action buttons, bg-accent for secondary elements, green borders and headers. Ensure the page looks colorful and visually rich."
+        },
+        {
+          "path": "frontend/src/pages/AgentLogin.tsx",
+          "operation": "modify",
+          "description": "Apply the earthy green and warm amber color palette: use bg-primary for submit buttons, bg-accent for tab highlights, green navigation elements. Ensure the page looks colorful."
+        },
+        {
+          "path": "frontend/src/pages/AgentDashboard.tsx",
+          "operation": "modify",
+          "description": "Apply the earthy green and warm amber color palette: use green backgrounds for the welcome banner, amber accents for navigation cards, and ensure visually rich presentation."
+        },
+        {
+          "path": "frontend/src/pages/SubmitFarmerEKYC.tsx",
+          "operation": "modify",
+          "description": "Apply the earthy green and warm amber color palette: use bg-primary for the submit button, green section headers, amber highlights. Ensure the form looks vibrant."
+        },
+        {
+          "path": "frontend/src/pages/AcknowledgmentScreen.tsx",
+          "operation": "modify",
+          "description": "Apply the earthy green and warm amber color palette: use green for success messages and primary buttons, amber for highlights. Ensure the page looks colorful."
+        },
+        {
+          "path": "frontend/src/pages/CheckApplicationStatus.tsx",
+          "operation": "modify",
+          "description": "Apply the earthy green and warm amber color palette: use green for the search button, status badges with amber (pending), green (approved), red (rejected). Ensure the page looks vibrant."
+        },
+        {
+          "path": "frontend/src/pages/ManagerLogin.tsx",
+          "operation": "modify",
+          "description": "Apply the earthy green and warm amber color palette: use bg-primary for action buttons, green headers, amber highlights. Ensure the page looks colorful."
+        },
+        {
+          "path": "frontend/src/pages/ManagerDashboard.tsx",
+          "operation": "modify",
+          "description": "Apply the earthy green and warm amber color palette: use green for stats card backgrounds, amber for accents, green navigation cards. Ensure the page looks visually rich."
+        },
+        {
+          "path": "frontend/src/pages/AgentApproval.tsx",
+          "operation": "modify",
+          "description": "Apply the earthy green and warm amber color palette: use green for table headers, amber for pending status badges, green/red for approve/reject buttons. Ensure the page looks vibrant."
+        },
+        {
+          "path": "frontend/src/pages/FarmerApplicationApproval.tsx",
+          "operation": "modify",
+          "description": "Apply the earthy green and warm amber color palette: use green for table headers, status badges with amber/green/red, green action buttons. Ensure the page looks colorful."
+        },
+        {
+          "path": "frontend/src/pages/CreateAgentAccount.tsx",
+          "operation": "modify",
+          "description": "Apply the earthy green and warm amber color palette: use bg-primary for the create button, green section headers, amber highlights. Ensure the page looks vibrant."
+        },
+        {
+          "path": "frontend/src/components/StatusBadge.tsx",
+          "operation": "modify",
+          "description": "Update the StatusBadge component to use the earthy green and warm amber palette: amber background for pending status, green for approved, red for rejected. Ensure badges are colorful and clearly distinguishable."
+        }
+      ]
+    },
+    {
+      "id": "REQ-55",
+      "summary": "Rebuild App.tsx to set up all routes with correct session guards and redirects",
+      "acceptanceCriteria": [
+        "All routes are correctly defined and render the correct pages",
+        "Agent-protected routes redirect to /agent-login if no agent session exists",
+        "Manager-protected routes redirect to /manager-login if no manager session exists",
+        "Root path redirects to /agent-login"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Rebuild from scratch: set up TanStack Router with all routes: root path `/` redirects to `/agent-login`, `/agent-login` renders AgentLogin, `/agent-signup` renders AgentSignup, `/agent-dashboard` renders AgentDashboard (requires agent session via getAgentSession, redirects to /agent-login if none), `/submit-ekyc` renders SubmitFarmerEKYC (requires agent session), `/acknowledgment` renders AcknowledgmentScreen (requires agent session), `/check-status` renders CheckApplicationStatus (requires agent session), `/manager-login` renders ManagerLogin, `/manager-dashboard` renders ManagerDashboard (requires manager session via getManagerSession, redirects to /manager-login if none), `/agent-approval` renders AgentApproval (requires manager session), `/application-approval` renders FarmerApplicationApproval (requires manager session), `/create-agent` renders CreateAgentAccount (requires manager session). Implement session guards that check the appropriate session and redirect unauthenticated users to the appropriate login page. Verify the component's usage instructions before implementing."
+        }
+      ]
+    }
+  ]
+}

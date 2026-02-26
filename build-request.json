@@ -1,0 +1,379 @@
+{
+  "kind": "build_request",
+  "title": "Full rebuild of all frontend pages and backend with correct integration and earthy green/amber theme",
+  "projectName": "Farmer EKYC",
+  "priority": "high",
+  "requirements": [
+    {
+      "id": "REQ-38",
+      "text": "Rebuild the entire backend `backend/main.mo` Motoko actor from scratch with all stable storage, agent management, OTP logic, and farmer application functions. All data must be stored in stable variables persisting across canister upgrades. Expose the following functions: `registerAgent` (name, mobile, email, passwordHash, agentId), `agentLogin` (agentId, otp — fixed OTP is '696900'), `agentLoginWithPhone` (phone, password), `createAgentByManager` (name, mobile, email, password — sets status to approved, returns generated agentId), `getAgentById`, `listAllAgents`, `updateAgentStatus` (approve/reject), `submitFarmerApplication`, `getApplicationByAckNumber`, `listAllApplications`, `updateApplicationStatus` (approve/reject), `requestManagerOtp` (validates email matches 'sansubasu34@gmail.com', stores fixed OTP '123456' with 5-minute expiry, invalidates any previous manager session), `verifyManagerOtp` (validates email + OTP, returns session token, enforces single active session). The OTP value '123456' and agent OTP '696900' must never be returned to the frontend in any displayable field — they are only used for server-side validation.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-4"
+        ],
+        "quotes": [
+          "no i want to make fully change"
+        ]
+      },
+      "acceptanceCriteria": [
+        "All agent and application data persists across canister upgrades using stable variables",
+        "registerAgent stores agents in stable storage and they are immediately visible in listAllAgents",
+        "agentLogin accepts agentId + OTP '696900' and returns the agent record or a descriptive error",
+        "agentLoginWithPhone accepts phone + password and returns the agent record or a descriptive error",
+        "createAgentByManager creates an agent with status=approved and returns the generated Agent ID",
+        "requestManagerOtp validates email is 'sansubasu34@gmail.com' and stores fixed OTP '123456'",
+        "verifyManagerOtp validates OTP and enforces single active manager session",
+        "listAllAgents returns all agents without pagination or filtering errors",
+        "updateAgentStatus and updateApplicationStatus correctly persist status changes"
+      ]
+    },
+    {
+      "id": "REQ-39",
+      "text": "Rebuild `frontend/src/hooks/useQueries.ts` from scratch with all React Query hooks correctly implemented: `useAgentListQuery` (calls `listAllAgents`, correctly parses backend variant/option response), `useApplicationListQuery` (calls `listAllApplications`), `useAgentLoginMutation` (calls `agentLogin` with agentId + otp, saves session via `saveAgentSession`), `useAgentLoginWithPhoneMutation` (calls `agentLoginWithPhone` with phone + password, saves session), `useRegisterAgentMutation` (calls `registerAgent`), `useCreateAgentByManagerMutation` (calls `createAgentByManager`, invalidates agent list on success), `useSubmitFarmerApplicationMutation` (calls `submitFarmerApplication`), `useGetApplicationByAckNumberQuery` (calls `getApplicationByAckNumber`), `useUpdateAgentStatusMutation` (calls `updateAgentStatus`, invalidates agent list on success), `useUpdateApplicationStatusMutation` (calls `updateApplicationStatus`, invalidates application list on success), `useManagerOtpMutation` (calls `requestManagerOtp`), `useVerifyManagerOtpMutation` (calls `verifyManagerOtp`). All hooks must unwrap backend `#ok`/`#err` variant responses and surface errors clearly.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-4"
+        ],
+        "quotes": [
+          "no i want to make fully change"
+        ]
+      },
+      "acceptanceCriteria": [
+        "All hooks correctly unwrap backend variant (#ok/#err) and option (null/some) responses",
+        "useAgentListQuery returns a populated array of agents when agents exist",
+        "useCreateAgentByManagerMutation invalidates the agent list query on success",
+        "useUpdateAgentStatusMutation invalidates the agent list query on success",
+        "useUpdateApplicationStatusMutation invalidates the application list query on success",
+        "useAgentLoginMutation and useAgentLoginWithPhoneMutation both call saveAgentSession on success",
+        "No hook reads from or writes to localStorage or sessionStorage for data storage"
+      ]
+    },
+    {
+      "id": "REQ-40",
+      "text": "Rebuild `frontend/src/lib/auth.ts` to provide session management using sessionStorage exclusively for session tokens (not for storing agent/application data). Implement `saveAgentSession`, `getAgentSession`, `clearAgentSession`, `saveManagerSession`, `getManagerSession`, `clearManagerSession`. Include a client-side `hashPassword` utility and an `generateAgentId` utility (prefix 'AID' + timestamp + random digits).",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-4"
+        ],
+        "quotes": [
+          "no i want to make fully change"
+        ]
+      },
+      "acceptanceCriteria": [
+        "saveAgentSession and getAgentSession correctly persist and retrieve agent session data",
+        "saveManagerSession and getManagerSession correctly persist and retrieve manager session data",
+        "No agent or application data (lists, records) is stored in sessionStorage or localStorage",
+        "generateAgentId produces a unique string with AID prefix"
+      ]
+    },
+    {
+      "id": "REQ-41",
+      "text": "Rebuild `frontend/src/pages/AgentSignup.tsx`: render a registration form with fields Full Name, Mobile Number, Email, Password, Confirm Password. On submission call `useRegisterAgentMutation` (backend `registerAgent`). Generate a unique Agent ID client-side (AID prefix + digits), display it prominently after successful submission so the agent can copy it. Show the message 'Your account has been submitted for approval. Please wait for manager approval before logging in.' No localStorage/sessionStorage for storing the agent record.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-4"
+        ],
+        "quotes": [
+          "no i want to make fully change"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Form validates all fields before submission",
+        "Generated Agent ID is displayed prominently after successful signup",
+        "Success message 'Your account has been submitted for approval...' is shown",
+        "Backend registerAgent is called; no data is stored in localStorage/sessionStorage"
+      ]
+    },
+    {
+      "id": "REQ-42",
+      "text": "Rebuild `frontend/src/pages/AgentLogin.tsx`: display two tabs — 'Agent ID + OTP' and 'Phone + Password'. The Agent ID + OTP tab has inputs for Agent ID and a 6-digit OTP (type password). The Phone + Password tab has inputs for phone number and password (type password). On submission of each tab call the respective mutation hook. On success save the agent session and navigate to the Agent Dashboard. Display appropriate errors for agent not found, pending approval, rejected, or wrong credentials. Include a clearly visible 'Manager Login' link navigating to `/manager-login`. The OTP value '696900' and password 'PRASANTA@2026' must never be displayed, hinted, or pre-filled.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-4"
+        ],
+        "quotes": [
+          "no i want to make fully change"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Two tabs are visible: 'Agent ID + OTP' and 'Phone + Password'",
+        "Each tab calls the correct backend mutation hook",
+        "Session is saved and user is redirected to dashboard on success",
+        "Error messages shown for all failure cases",
+        "Manager Login link is prominently visible",
+        "OTP and password values are never shown or pre-filled"
+      ]
+    },
+    {
+      "id": "REQ-43",
+      "text": "Rebuild `frontend/src/pages/AgentDashboard.tsx`: show a welcome banner with the agent's name and Agent ID (read from session). Provide navigation cards for: Submit New Farmer EKYC, Check Application Status, and Logout. Logout must clear the agent session and redirect to the agent login page.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-4"
+        ],
+        "quotes": [
+          "no i want to make fully change"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Welcome banner displays agent name and Agent ID from session",
+        "Three navigation cards are present: Submit New Farmer EKYC, Check Application Status, Logout",
+        "Logout clears session and redirects to login"
+      ]
+    },
+    {
+      "id": "REQ-44",
+      "text": "Rebuild `frontend/src/pages/SubmitFarmerEKYC.tsx`: render a form with fields Farmer Name, Mobile Number, Address (Street, City, State, Pincode), Aadhaar Number, PAN Number, and Other Details. Include file inputs for Identity Proof, Address Proof, and Supporting Documents. On submission call `useSubmitFarmerApplicationMutation` (backend `submitFarmerApplication`). On success navigate to the Acknowledgment Screen passing the returned 14-digit acknowledgment number.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-4"
+        ],
+        "quotes": [
+          "no i want to make fully change"
+        ]
+      },
+      "acceptanceCriteria": [
+        "All required fields are present and validated",
+        "File inputs for Identity Proof, Address Proof, Supporting Documents are present",
+        "Backend submitFarmerApplication is called on submit",
+        "On success, user is navigated to the Acknowledgment Screen with the acknowledgment number"
+      ]
+    },
+    {
+      "id": "REQ-45",
+      "text": "Rebuild `frontend/src/pages/AcknowledgmentScreen.tsx`: prominently display the 14-digit acknowledgment number received from the EKYC submission (e.g., 'Acknowledgment Number: 48392017456382'), a success message, a Copy button for the acknowledgment number, and a button to return to the Agent Dashboard.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-4"
+        ],
+        "quotes": [
+          "no i want to make fully change"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Acknowledgment number is displayed prominently",
+        "Copy button copies the acknowledgment number to clipboard",
+        "Return to Dashboard button navigates to the Agent Dashboard"
+      ]
+    },
+    {
+      "id": "REQ-46",
+      "text": "Rebuild `frontend/src/pages/CheckApplicationStatus.tsx`: provide an input for a 14-digit acknowledgment number and a Search button. On submission call `useGetApplicationByAckNumberQuery` (backend `getApplicationByAckNumber`). Display the farmer name, submission date, and current status (Pending / Approved / Rejected) using a colored status badge. Show appropriate messages for not-found or error states.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-4"
+        ],
+        "quotes": [
+          "no i want to make fully change"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Acknowledgment number input and Search button are present",
+        "Backend getApplicationByAckNumber is called on search",
+        "Farmer name, submission date, and colored status badge are displayed",
+        "Not-found and error states are handled with clear messages"
+      ]
+    },
+    {
+      "id": "REQ-47",
+      "text": "Rebuild `frontend/src/pages/ManagerLogin.tsx`: implement a two-step OTP flow. Step 1: show an email input (pre-filled with 'sansubasu34@gmail.com') and a 'Send OTP' button; call `useManagerOtpMutation` on submit. Step 2: show a 6-digit OTP input and a 'Verify OTP' button; call `useVerifyManagerOtpMutation` on submit. On success save the manager session and redirect to the Manager Dashboard. Display clear error messages for wrong email, invalid OTP, or expired OTP. The OTP value '123456' must never be displayed, hinted, pre-filled, or logged anywhere on screen.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-4"
+        ],
+        "quotes": [
+          "no i want to make fully change"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Step 1 shows email input pre-filled with 'sansubasu34@gmail.com' and Send OTP button",
+        "Step 2 shows 6-digit OTP input and Verify OTP button",
+        "Manager session is saved and user redirected to dashboard on success",
+        "Error messages shown for wrong email, invalid OTP, expired OTP",
+        "OTP value is never displayed anywhere on screen"
+      ]
+    },
+    {
+      "id": "REQ-48",
+      "text": "Rebuild `frontend/src/pages/ManagerDashboard.tsx`: display four stats cards — Total Agents, Agents Pending Approval, Total Applications, Applications Pending Review — using live counts from `useAgentListQuery` and `useApplicationListQuery`. Provide navigation cards to Agent Approval, Farmer Application Approval, Create Agent Account pages, and a Logout button that clears the manager session.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-4"
+        ],
+        "quotes": [
+          "no i want to make fully change"
+        ]
+      },
+      "acceptanceCriteria": [
+        "All four stats cards display actual numeric counts (not loading placeholders)",
+        "Counts are derived from the agent and application list queries",
+        "Navigation cards link to Agent Approval, Farmer Application Approval, Create Agent Account",
+        "Logout clears manager session and redirects to manager login"
+      ]
+    },
+    {
+      "id": "REQ-49",
+      "text": "Rebuild `frontend/src/pages/AgentApproval.tsx`: fetch all agents using `useAgentListQuery` and display them in a list/table with columns for Name, Mobile, Email, Signup Date, and Status. Each row has Approve and Reject buttons that call `useUpdateAgentStatusMutation`. After any approve/reject action the agent list query must be invalidated and the list must refresh automatically showing the updated status. Include a search/filter input.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-4"
+        ],
+        "quotes": [
+          "no i want to make fully change"
+        ]
+      },
+      "acceptanceCriteria": [
+        "All registered agents are displayed including newly pending agents",
+        "Approve and Reject buttons are present on each row",
+        "After approve/reject the list refreshes automatically with the updated status",
+        "Search/filter input is present"
+      ]
+    },
+    {
+      "id": "REQ-50",
+      "text": "Rebuild `frontend/src/pages/FarmerApplicationApproval.tsx`: fetch all applications using `useApplicationListQuery` and display them in a list/table with columns for Acknowledgment Number, Farmer Name, Agent Name, Submission Date, and Status. Clicking a row expands or navigates to a detail view showing all farmer fields, uploaded document names, and Approve/Reject buttons that call `useUpdateApplicationStatusMutation`. After any action the application list must refresh.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-4"
+        ],
+        "quotes": [
+          "no i want to make fully change"
+        ]
+      },
+      "acceptanceCriteria": [
+        "All submitted applications are listed with required columns",
+        "Clicking a row shows a detail view with all farmer details and document names",
+        "Approve and Reject buttons are present in the detail view",
+        "After approve/reject the list refreshes automatically"
+      ]
+    },
+    {
+      "id": "REQ-51",
+      "text": "Rebuild `frontend/src/pages/CreateAgentAccount.tsx`: provide a form with fields Full Name, Mobile Number, Email, and Password. On submission call `useCreateAgentByManagerMutation` (backend `createAgentByManager`). On success prominently display the generated Agent ID and the credentials (name, mobile, email) with a 'Copy Agent ID' button. Display error messages for duplicate mobile/email or missing fields.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-4"
+        ],
+        "quotes": [
+          "no i want to make fully change"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Form has Full Name, Mobile Number, Email, Password fields",
+        "Backend createAgentByManager is called on submission",
+        "Generated Agent ID is displayed prominently with a Copy button on success",
+        "Credentials (name, mobile, email) are shown alongside the Agent ID",
+        "Error messages shown for duplicate mobile/email or missing fields"
+      ]
+    },
+    {
+      "id": "REQ-52",
+      "text": "Rebuild `frontend/src/components/Layout.tsx` with a sticky top navigation bar showing the app name 'Farmer EKYC', the logged-in user's role badge, and a Logout button. Apply the earthy green and warm amber palette to the header and footer.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-4"
+        ],
+        "quotes": [
+          "no i want to make fully change"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Header shows 'Farmer EKYC' app name",
+        "Logged-in user role badge is displayed",
+        "Logout button is present in the header",
+        "Header uses earthy green colors consistent with the design palette"
+      ]
+    },
+    {
+      "id": "REQ-53",
+      "text": "Update `frontend/src/index.css` and `frontend/tailwind.config.js` to define vivid, saturated OKLCH or HSL color token values for the earthy green (primary) and warm amber (accent) palette. Primary green must be a rich deep forest green (e.g. hsl(130, 45%, 28%)). Accent amber must be a warm golden amber (e.g. hsl(38, 92%, 48%)). CSS custom properties must map to clearly distinguishable, colorful values — not near-white or near-grey variants. All Tailwind utility classes referencing these tokens must produce visibly green and amber results.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-4"
+        ],
+        "quotes": [
+          "no i want to make fully change"
+        ]
+      },
+      "acceptanceCriteria": [
+        "CSS custom properties define a rich deep forest green as the primary color",
+        "CSS custom properties define a warm golden amber as the accent color",
+        "Tailwind classes like bg-primary and bg-accent render visibly green and amber respectively",
+        "Colors are not near-white, near-grey, or washed-out"
+      ]
+    },
+    {
+      "id": "REQ-54",
+      "text": "Apply the earthy green and warm amber color palette consistently across every rebuilt page (AgentSignup, AgentLogin, AgentDashboard, SubmitFarmerEKYC, AcknowledgmentScreen, CheckApplicationStatus, ManagerLogin, ManagerDashboard, AgentApproval, FarmerApplicationApproval, CreateAgentAccount). Buttons must use green (primary) or amber (accent) backgrounds. Headers, card borders, section headings, and navigation bars must use the green palette. Status badges for Pending/Approved/Rejected must use amber/green/red respectively. The app must look colorful and visually rich, not muted or monochrome.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-4"
+        ],
+        "quotes": [
+          "no i want to make fully change"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Every page uses earthy greens and warm ambers as primary and accent colors",
+        "Buttons, headers, cards, badges, and navigation bar all reflect the vibrant palette",
+        "Status badges use distinct colors: amber for pending, green for approved, red for rejected",
+        "No page appears muted, monochrome, or predominantly white/grey"
+      ]
+    },
+    {
+      "id": "REQ-55",
+      "text": "Rebuild `frontend/src/App.tsx` to set up all routes correctly: `/` redirects to `/agent-login`, `/agent-login` renders AgentLogin, `/agent-signup` renders AgentSignup, `/agent-dashboard` renders AgentDashboard (requires agent session), `/submit-ekyc` renders SubmitFarmerEKYC (requires agent session), `/acknowledgment` renders AcknowledgmentScreen (requires agent session), `/check-status` renders CheckApplicationStatus (requires agent session), `/manager-login` renders ManagerLogin, `/manager-dashboard` renders ManagerDashboard (requires manager session), `/agent-approval` renders AgentApproval (requires manager session), `/application-approval` renders FarmerApplicationApproval (requires manager session), `/create-agent` renders CreateAgentAccount (requires manager session). Session guards must redirect unauthenticated users to the appropriate login page.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-4"
+        ],
+        "quotes": [
+          "no i want to make fully change"
+        ]
+      },
+      "acceptanceCriteria": [
+        "All routes are correctly defined and render the correct pages",
+        "Agent-protected routes redirect to /agent-login if no agent session exists",
+        "Manager-protected routes redirect to /manager-login if no manager session exists",
+        "Root path redirects to /agent-login"
+      ]
+    }
+  ],
+  "constraints": [
+    "Do not modify files listed in frontend.immutablePaths: frontend/src/hooks/useInternetIdentity.ts, frontend/src/hooks/useActor.ts, frontend/src/main.tsx, frontend/src/components/ui",
+    "All backend logic must remain in the single actor file backend/main.mo",
+    "The OTP value '696900' for agent login must never be displayed, hinted, or pre-filled on any screen",
+    "The OTP value '123456' for manager login must never be displayed, hinted, or pre-filled on any screen",
+    "The password 'PRASANTA@2026' must never be displayed, hinted, or pre-filled on any screen",
+    "No agent or application data may be stored in localStorage or sessionStorage — all data must come from the backend canister"
+  ],
+  "nonGoals": [
+    "Adding any new features not present in the existing feature set",
+    "Changing the fixed manager email (sansubasu34@gmail.com)",
+    "Implementing real email delivery for OTP",
+    "Adding Internet Identity authentication flows",
+    "Adding pagination to agent or application lists"
+  ],
+  "imageRequirements": {
+    "required": [],
+    "edits": []
+  }
+}

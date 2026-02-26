@@ -1,0 +1,264 @@
+{
+  "kind": "coverage_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-25T04:13:55.448Z",
+  "sources": {
+    "buildRequest": true,
+    "implementationPlan": true
+  },
+  "requirements": {
+    "total": 18,
+    "implemented": 17,
+    "items": [
+      {
+        "id": "REQ-38",
+        "summary": "Rebuild the entire backend `backend/main.mo` Motoko actor from scratch with all stable storage, agent management, OTP logic, and farmer application functions. All data must be stored in stable variables persisting across canister upgrades. Expose the following functions: `registerAgent` (name, mobile, email, passwordHash, agentId), `agentLogin` (agentId, otp — fixed OTP is '696900'), `agentLoginWithPhone` (phone, password), `createAgentByManager` (name, mobile, email, password — sets status to approved, returns generated agentId), `getAgentById`, `listAllAgents`, `updateAgentStatus` (approve/reject), `submitFarmerApplication`, `getApplicationByAckNumber`, `listAllApplications`, `updateApplicationStatus` (approve/reject), `requestManagerOtp` (validates email matches 'sansubasu34@gmail.com', stores fixed OTP '123456' with 5-minute expiry, invalidates any previous manager session), `verifyManagerOtp` (validates email + OTP, returns session token, enforces single active session). The OTP value '123456' and agent OTP '696900' must never be returned to the frontend in any displayable field — they are only used for server-side validation.",
+        "status": "unknown",
+        "plannedFiles": [],
+        "matchedFiles": []
+      },
+      {
+        "id": "REQ-39",
+        "summary": "Rebuild `frontend/src/hooks/useQueries.ts` from scratch with all React Query hooks correctly implemented: `useAgentListQuery` (calls `listAllAgents`, correctly parses backend variant/option response), `useApplicationListQuery` (calls `listAllApplications`), `useAgentLoginMutation` (calls `agentLogin` with agentId + otp, saves session via `saveAgentSession`), `useAgentLoginWithPhoneMutation` (calls `agentLoginWithPhone` with phone + password, saves session), `useRegisterAgentMutation` (calls `registerAgent`), `useCreateAgentByManagerMutation` (calls `createAgentByManager`, invalidates agent list on success), `useSubmitFarmerApplicationMutation` (calls `submitFarmerApplication`), `useGetApplicationByAckNumberQuery` (calls `getApplicationByAckNumber`), `useUpdateAgentStatusMutation` (calls `updateAgentStatus`, invalidates agent list on success), `useUpdateApplicationStatusMutation` (calls `updateApplicationStatus`, invalidates application list on success), `useManagerOtpMutation` (calls `requestManagerOtp`), `useVerifyManagerOtpMutation` (calls `verifyManagerOtp`). All hooks must unwrap backend `#ok`/`#err` variant responses and surface errors clearly.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/hooks/useQueries.ts"
+        ],
+        "matchedFiles": [
+          "frontend/src/hooks/useQueries.ts"
+        ]
+      },
+      {
+        "id": "REQ-40",
+        "summary": "Rebuild `frontend/src/lib/auth.ts` to provide session management using sessionStorage exclusively for session tokens (not for storing agent/application data). Implement `saveAgentSession`, `getAgentSession`, `clearAgentSession`, `saveManagerSession`, `getManagerSession`, `clearManagerSession`. Include a client-side `hashPassword` utility and an `generateAgentId` utility (prefix 'AID' + timestamp + random digits).",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/lib/auth.ts"
+        ],
+        "matchedFiles": [
+          "frontend/src/lib/auth.ts"
+        ]
+      },
+      {
+        "id": "REQ-41",
+        "summary": "Rebuild `frontend/src/pages/AgentSignup.tsx`: render a registration form with fields Full Name, Mobile Number, Email, Password, Confirm Password. On submission call `useRegisterAgentMutation` (backend `registerAgent`). Generate a unique Agent ID client-side (AID prefix + digits), display it prominently after successful submission so the agent can copy it. Show the message 'Your account has been submitted for approval. Please wait for manager approval before logging in.' No localStorage/sessionStorage for storing the agent record.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/AgentSignup.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/AgentSignup.tsx"
+        ]
+      },
+      {
+        "id": "REQ-42",
+        "summary": "Rebuild `frontend/src/pages/AgentLogin.tsx`: display two tabs — 'Agent ID + OTP' and 'Phone + Password'. The Agent ID + OTP tab has inputs for Agent ID and a 6-digit OTP (type password). The Phone + Password tab has inputs for phone number and password (type password). On submission of each tab call the respective mutation hook. On success save the agent session and navigate to the Agent Dashboard. Display appropriate errors for agent not found, pending approval, rejected, or wrong credentials. Include a clearly visible 'Manager Login' link navigating to `/manager-login`. The OTP value '696900' and password 'PRASANTA@2026' must never be displayed, hinted, or pre-filled.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/AgentLogin.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/AgentLogin.tsx"
+        ]
+      },
+      {
+        "id": "REQ-43",
+        "summary": "Rebuild `frontend/src/pages/AgentDashboard.tsx`: show a welcome banner with the agent's name and Agent ID (read from session). Provide navigation cards for: Submit New Farmer EKYC, Check Application Status, and Logout. Logout must clear the agent session and redirect to the agent login page.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/AgentDashboard.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/AgentDashboard.tsx"
+        ]
+      },
+      {
+        "id": "REQ-44",
+        "summary": "Rebuild `frontend/src/pages/SubmitFarmerEKYC.tsx`: render a form with fields Farmer Name, Mobile Number, Address (Street, City, State, Pincode), Aadhaar Number, PAN Number, and Other Details. Include file inputs for Identity Proof, Address Proof, and Supporting Documents. On submission call `useSubmitFarmerApplicationMutation` (backend `submitFarmerApplication`). On success navigate to the Acknowledgment Screen passing the returned 14-digit acknowledgment number.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/SubmitFarmerEKYC.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/SubmitFarmerEKYC.tsx"
+        ]
+      },
+      {
+        "id": "REQ-45",
+        "summary": "Rebuild `frontend/src/pages/AcknowledgmentScreen.tsx`: prominently display the 14-digit acknowledgment number received from the EKYC submission (e.g., 'Acknowledgment Number: 48392017456382'), a success message, a Copy button for the acknowledgment number, and a button to return to the Agent Dashboard.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/AcknowledgmentScreen.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/AcknowledgmentScreen.tsx"
+        ]
+      },
+      {
+        "id": "REQ-46",
+        "summary": "Rebuild `frontend/src/pages/CheckApplicationStatus.tsx`: provide an input for a 14-digit acknowledgment number and a Search button. On submission call `useGetApplicationByAckNumberQuery` (backend `getApplicationByAckNumber`). Display the farmer name, submission date, and current status (Pending / Approved / Rejected) using a colored status badge. Show appropriate messages for not-found or error states.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/CheckApplicationStatus.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/CheckApplicationStatus.tsx"
+        ]
+      },
+      {
+        "id": "REQ-47",
+        "summary": "Rebuild `frontend/src/pages/ManagerLogin.tsx`: implement a two-step OTP flow. Step 1: show an email input (pre-filled with 'sansubasu34@gmail.com') and a 'Send OTP' button; call `useManagerOtpMutation` on submit. Step 2: show a 6-digit OTP input and a 'Verify OTP' button; call `useVerifyManagerOtpMutation` on submit. On success save the manager session and redirect to the Manager Dashboard. Display clear error messages for wrong email, invalid OTP, or expired OTP. The OTP value '123456' must never be displayed, hinted, pre-filled, or logged anywhere on screen.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/ManagerLogin.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/ManagerLogin.tsx"
+        ]
+      },
+      {
+        "id": "REQ-48",
+        "summary": "Rebuild `frontend/src/pages/ManagerDashboard.tsx`: display four stats cards — Total Agents, Agents Pending Approval, Total Applications, Applications Pending Review — using live counts from `useAgentListQuery` and `useApplicationListQuery`. Provide navigation cards to Agent Approval, Farmer Application Approval, Create Agent Account pages, and a Logout button that clears the manager session.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/ManagerDashboard.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/ManagerDashboard.tsx"
+        ]
+      },
+      {
+        "id": "REQ-49",
+        "summary": "Rebuild `frontend/src/pages/AgentApproval.tsx`: fetch all agents using `useAgentListQuery` and display them in a list/table with columns for Name, Mobile, Email, Signup Date, and Status. Each row has Approve and Reject buttons that call `useUpdateAgentStatusMutation`. After any approve/reject action the agent list query must be invalidated and the list must refresh automatically showing the updated status. Include a search/filter input.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/AgentApproval.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/AgentApproval.tsx"
+        ]
+      },
+      {
+        "id": "REQ-50",
+        "summary": "Rebuild `frontend/src/pages/FarmerApplicationApproval.tsx`: fetch all applications using `useApplicationListQuery` and display them in a list/table with columns for Acknowledgment Number, Farmer Name, Agent Name, Submission Date, and Status. Clicking a row expands or navigates to a detail view showing all farmer fields, uploaded document names, and Approve/Reject buttons that call `useUpdateApplicationStatusMutation`. After any action the application list must refresh.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/FarmerApplicationApproval.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/FarmerApplicationApproval.tsx"
+        ]
+      },
+      {
+        "id": "REQ-51",
+        "summary": "Rebuild `frontend/src/pages/CreateAgentAccount.tsx`: provide a form with fields Full Name, Mobile Number, Email, and Password. On submission call `useCreateAgentByManagerMutation` (backend `createAgentByManager`). On success prominently display the generated Agent ID and the credentials (name, mobile, email) with a 'Copy Agent ID' button. Display error messages for duplicate mobile/email or missing fields.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/CreateAgentAccount.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/CreateAgentAccount.tsx"
+        ]
+      },
+      {
+        "id": "REQ-52",
+        "summary": "Rebuild `frontend/src/components/Layout.tsx` with a sticky top navigation bar showing the app name 'Farmer EKYC', the logged-in user's role badge, and a Logout button. Apply the earthy green and warm amber palette to the header and footer.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/components/Layout.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/components/Layout.tsx"
+        ]
+      },
+      {
+        "id": "REQ-53",
+        "summary": "Update `frontend/src/index.css` and `frontend/tailwind.config.js` to define vivid, saturated OKLCH or HSL color token values for the earthy green (primary) and warm amber (accent) palette. Primary green must be a rich deep forest green (e.g. hsl(130, 45%, 28%)). Accent amber must be a warm golden amber (e.g. hsl(38, 92%, 48%)). CSS custom properties must map to clearly distinguishable, colorful values — not near-white or near-grey variants. All Tailwind utility classes referencing these tokens must produce visibly green and amber results.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/index.css",
+          "frontend/tailwind.config.js"
+        ],
+        "matchedFiles": [
+          "frontend/src/index.css",
+          "frontend/tailwind.config.js"
+        ]
+      },
+      {
+        "id": "REQ-54",
+        "summary": "Apply the earthy green and warm amber color palette consistently across every rebuilt page (AgentSignup, AgentLogin, AgentDashboard, SubmitFarmerEKYC, AcknowledgmentScreen, CheckApplicationStatus, ManagerLogin, ManagerDashboard, AgentApproval, FarmerApplicationApproval, CreateAgentAccount). Buttons must use green (primary) or amber (accent) backgrounds. Headers, card borders, section headings, and navigation bars must use the green palette. Status badges for Pending/Approved/Rejected must use amber/green/red respectively. The app must look colorful and visually rich, not muted or monochrome.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/AgentSignup.tsx",
+          "frontend/src/pages/AgentLogin.tsx",
+          "frontend/src/pages/AgentDashboard.tsx",
+          "frontend/src/pages/SubmitFarmerEKYC.tsx",
+          "frontend/src/pages/AcknowledgmentScreen.tsx",
+          "frontend/src/pages/CheckApplicationStatus.tsx",
+          "frontend/src/pages/ManagerLogin.tsx",
+          "frontend/src/pages/ManagerDashboard.tsx",
+          "frontend/src/pages/AgentApproval.tsx",
+          "frontend/src/pages/FarmerApplicationApproval.tsx",
+          "frontend/src/pages/CreateAgentAccount.tsx",
+          "frontend/src/components/StatusBadge.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/AgentSignup.tsx",
+          "frontend/src/pages/AgentLogin.tsx",
+          "frontend/src/pages/AgentDashboard.tsx",
+          "frontend/src/pages/SubmitFarmerEKYC.tsx",
+          "frontend/src/pages/AcknowledgmentScreen.tsx",
+          "frontend/src/pages/CheckApplicationStatus.tsx",
+          "frontend/src/pages/ManagerLogin.tsx",
+          "frontend/src/pages/ManagerDashboard.tsx",
+          "frontend/src/pages/AgentApproval.tsx",
+          "frontend/src/pages/FarmerApplicationApproval.tsx",
+          "frontend/src/pages/CreateAgentAccount.tsx",
+          "frontend/src/components/StatusBadge.tsx"
+        ]
+      },
+      {
+        "id": "REQ-55",
+        "summary": "Rebuild `frontend/src/App.tsx` to set up all routes correctly: `/` redirects to `/agent-login`, `/agent-login` renders AgentLogin, `/agent-signup` renders AgentSignup, `/agent-dashboard` renders AgentDashboard (requires agent session), `/submit-ekyc` renders SubmitFarmerEKYC (requires agent session), `/acknowledgment` renders AcknowledgmentScreen (requires agent session), `/check-status` renders CheckApplicationStatus (requires agent session), `/manager-login` renders ManagerLogin, `/manager-dashboard` renders ManagerDashboard (requires manager session), `/agent-approval` renders AgentApproval (requires manager session), `/application-approval` renders FarmerApplicationApproval (requires manager session), `/create-agent` renders CreateAgentAccount (requires manager session). Session guards must redirect unauthenticated users to the appropriate login page.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/App.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/App.tsx"
+        ]
+      }
+    ]
+  },
+  "changedFiles": [
+    "backend/main.mo",
+    "backend/migration.mo",
+    "build-request.json",
+    "feature_evidence.json",
+    "frontend-file-summaries.txt",
+    "frontend-implementation-plan.json",
+    "frontend/src/App.tsx",
+    "frontend/src/components/Layout.tsx",
+    "frontend/src/components/StatusBadge.tsx",
+    "frontend/src/hooks/useQueries.ts",
+    "frontend/src/index.css",
+    "frontend/src/lib/auth.ts",
+    "frontend/src/lib/utils.ts",
+    "frontend/src/pages/AcknowledgmentScreen.tsx",
+    "frontend/src/pages/AgentApproval.tsx",
+    "frontend/src/pages/AgentDashboard.tsx",
+    "frontend/src/pages/AgentLogin.tsx",
+    "frontend/src/pages/AgentSignup.tsx",
+    "frontend/src/pages/CheckApplicationStatus.tsx",
+    "frontend/src/pages/CreateAgentAccount.tsx",
+    "frontend/src/pages/FarmerApplicationApproval.tsx",
+    "frontend/src/pages/ManagerDashboard.tsx",
+    "frontend/src/pages/ManagerLogin.tsx",
+    "frontend/src/pages/SubmitFarmerEKYC.tsx",
+    "frontend/tailwind.config.js",
+    "project_state.json",
+    "scratch/component-selection.json",
+    "spec.md",
+    "spec_vs_diff_report.json"
+  ]
+}

@@ -1,0 +1,340 @@
+{
+  "kind": "feature_evidence_report",
+  "features": [
+    {
+      "featureId": "feature-rebuild-frontend-src-hooks-usequeries-ts-from-scratch-with-all-react-query-hooks-correctly-implemented-useagentlistquery-calls-listallagents-correctly-parses-backend-variant-option-response-useapplicationlistquery-calls-listallapplications-useagentloginmutation-calls-agentlogin-with-agentid-otp-saves-session-via-saveagentsession-useagentloginwithphonemutation-calls-agentloginwithphone-with-phone-password-saves-session-useregisteragentmutation-calls-registeragent-usecreateagentbymanagermutation-calls-createagentbymanager-invalidates-agent-list-on-success-usesubmitfarmerapplicationmutation-calls-submitfarmerapplication-usegetapplicationbyacknumberquery-calls-getapplicationbyacknumber-useupdateagentstatusmutation-calls-updateagentstatus-invalidates-agent-list-on-success-useupdateapplicationstatusmutation-calls-updateapplicationstatus-invalidates-application-list-on-success-usemanagerotpmutation-calls-requestmanagerotp-useverifymanagerotpmutation-calls-verifymanagerotp-all-hooks-must-unwrap-backend-ok-err-variant-responses-and-surface-errors-clearly",
+      "featureTitle": "Rebuild `frontend/src/hooks/useQueries.ts` from scratch with all React Query hooks correctly implemented: `useAgentListQuery` (calls `listAllAgents`, correctly parses backend variant/option response), `useApplicationListQuery` (calls `listAllApplications`), `useAgentLoginMutation` (calls `agentLogin` with agentId + otp, saves session via `saveAgentSession`), `useAgentLoginWithPhoneMutation` (calls `agentLoginWithPhone` with phone + password, saves session), `useRegisterAgentMutation` (calls `registerAgent`), `useCreateAgentByManagerMutation` (calls `createAgentByManager`, invalidates agent list on success), `useSubmitFarmerApplicationMutation` (calls `submitFarmerApplication`), `useGetApplicationByAckNumberQuery` (calls `getApplicationByAckNumber`), `useUpdateAgentStatusMutation` (calls `updateAgentStatus`, invalidates agent list on success), `useUpdateApplicationStatusMutation` (calls `updateApplicationStatus`, invalidates application list on success), `useManagerOtpMutation` (calls `requestManagerOtp`), `useVerifyManagerOtpMutation` (calls `verifyManagerOtp`). All hooks must unwrap backend `#ok`/`#err` variant responses and surface errors clearly.",
+      "files": [
+        "frontend/src/hooks/useQueries.ts"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-39"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-rebuild-frontend-src-lib-auth-ts-to-provide-session-management-using-sessionstorage-exclusively-for-session-tokens-not-for-storing-agent-application-data-implement-saveagentsession-getagentsession-clearagentsession-savemanagersession-getmanagersession-clearmanagersession-include-a-client-side-hashpassword-utility-and-an-generateagentid-utility-prefix-aid-timestamp-random-digits",
+      "featureTitle": "Rebuild `frontend/src/lib/auth.ts` to provide session management using sessionStorage exclusively for session tokens (not for storing agent/application data). Implement `saveAgentSession`, `getAgentSession`, `clearAgentSession`, `saveManagerSession`, `getManagerSession`, `clearManagerSession`. Include a client-side `hashPassword` utility and an `generateAgentId` utility (prefix 'AID' + timestamp + random digits).",
+      "files": [
+        "frontend/src/lib/auth.ts"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-40"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-rebuild-frontend-src-pages-agentsignup-tsx-render-a-registration-form-with-fields-full-name-mobile-number-email-password-confirm-password-on-submission-call-useregisteragentmutation-backend-registeragent-generate-a-unique-agent-id-client-side-aid-prefix-digits-display-it-prominently-after-successful-submission-so-the-agent-can-copy-it-show-the-message-your-account-has-been-submitted-for-approval-please-wait-for-manager-approval-before-logging-in-no-localstorage-sessionstorage-for-storing-the-agent-record",
+      "featureTitle": "Rebuild `frontend/src/pages/AgentSignup.tsx`: render a registration form with fields Full Name, Mobile Number, Email, Password, Confirm Password. On submission call `useRegisterAgentMutation` (backend `registerAgent`). Generate a unique Agent ID client-side (AID prefix + digits), display it prominently after successful submission so the agent can copy it. Show the message 'Your account has been submitted for approval. Please wait for manager approval before logging in.' No localStorage/sessionStorage for storing the agent record.",
+      "files": [
+        "frontend/src/pages/AgentSignup.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-41"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-rebuild-frontend-src-pages-agentlogin-tsx-display-two-tabs-agent-id-otp-and-phone-password-the-agent-id-otp-tab-has-inputs-for-agent-id-and-a-6-digit-otp-type-password-the-phone-password-tab-has-inputs-for-phone-number-and-password-type-password-on-submission-of-each-tab-call-the-respective-mutation-hook-on-success-save-the-agent-session-and-navigate-to-the-agent-dashboard-display-appropriate-errors-for-agent-not-found-pending-approval-rejected-or-wrong-credentials-include-a-clearly-visible-manager-login-link-navigating-to-manager-login-the-otp-value-696900-and-password-prasanta-2026-must-never-be-displayed-hinted-or-pre-filled",
+      "featureTitle": "Rebuild `frontend/src/pages/AgentLogin.tsx`: display two tabs — 'Agent ID + OTP' and 'Phone + Password'. The Agent ID + OTP tab has inputs for Agent ID and a 6-digit OTP (type password). The Phone + Password tab has inputs for phone number and password (type password). On submission of each tab call the respective mutation hook. On success save the agent session and navigate to the Agent Dashboard. Display appropriate errors for agent not found, pending approval, rejected, or wrong credentials. Include a clearly visible 'Manager Login' link navigating to `/manager-login`. The OTP value '696900' and password 'PRASANTA@2026' must never be displayed, hinted, or pre-filled.",
+      "files": [
+        "frontend/src/pages/AgentLogin.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-42"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-rebuild-frontend-src-pages-agentdashboard-tsx-show-a-welcome-banner-with-the-agent-s-name-and-agent-id-read-from-session-provide-navigation-cards-for-submit-new-farmer-ekyc-check-application-status-and-logout-logout-must-clear-the-agent-session-and-redirect-to-the-agent-login-page",
+      "featureTitle": "Rebuild `frontend/src/pages/AgentDashboard.tsx`: show a welcome banner with the agent's name and Agent ID (read from session). Provide navigation cards for: Submit New Farmer EKYC, Check Application Status, and Logout. Logout must clear the agent session and redirect to the agent login page.",
+      "files": [
+        "frontend/src/pages/AgentDashboard.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-43"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-rebuild-frontend-src-pages-submitfarmerekyc-tsx-render-a-form-with-fields-farmer-name-mobile-number-address-street-city-state-pincode-aadhaar-number-pan-number-and-other-details-include-file-inputs-for-identity-proof-address-proof-and-supporting-documents-on-submission-call-usesubmitfarmerapplicationmutation-backend-submitfarmerapplication-on-success-navigate-to-the-acknowledgment-screen-passing-the-returned-14-digit-acknowledgment-number",
+      "featureTitle": "Rebuild `frontend/src/pages/SubmitFarmerEKYC.tsx`: render a form with fields Farmer Name, Mobile Number, Address (Street, City, State, Pincode), Aadhaar Number, PAN Number, and Other Details. Include file inputs for Identity Proof, Address Proof, and Supporting Documents. On submission call `useSubmitFarmerApplicationMutation` (backend `submitFarmerApplication`). On success navigate to the Acknowledgment Screen passing the returned 14-digit acknowledgment number.",
+      "files": [
+        "frontend/src/pages/SubmitFarmerEKYC.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-44"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-rebuild-frontend-src-pages-acknowledgmentscreen-tsx-prominently-display-the-14-digit-acknowledgment-number-received-from-the-ekyc-submission-e-g-acknowledgment-number-48392017456382-a-success-message-a-copy-button-for-the-acknowledgment-number-and-a-button-to-return-to-the-agent-dashboard",
+      "featureTitle": "Rebuild `frontend/src/pages/AcknowledgmentScreen.tsx`: prominently display the 14-digit acknowledgment number received from the EKYC submission (e.g., 'Acknowledgment Number: 48392017456382'), a success message, a Copy button for the acknowledgment number, and a button to return to the Agent Dashboard.",
+      "files": [
+        "frontend/src/pages/AcknowledgmentScreen.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-45"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-rebuild-frontend-src-pages-checkapplicationstatus-tsx-provide-an-input-for-a-14-digit-acknowledgment-number-and-a-search-button-on-submission-call-usegetapplicationbyacknumberquery-backend-getapplicationbyacknumber-display-the-farmer-name-submission-date-and-current-status-pending-approved-rejected-using-a-colored-status-badge-show-appropriate-messages-for-not-found-or-error-states",
+      "featureTitle": "Rebuild `frontend/src/pages/CheckApplicationStatus.tsx`: provide an input for a 14-digit acknowledgment number and a Search button. On submission call `useGetApplicationByAckNumberQuery` (backend `getApplicationByAckNumber`). Display the farmer name, submission date, and current status (Pending / Approved / Rejected) using a colored status badge. Show appropriate messages for not-found or error states.",
+      "files": [
+        "frontend/src/pages/CheckApplicationStatus.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-46"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-rebuild-frontend-src-pages-managerlogin-tsx-implement-a-two-step-otp-flow-step-1-show-an-email-input-pre-filled-with-sansubasu34-gmail-com-and-a-send-otp-button-call-usemanagerotpmutation-on-submit-step-2-show-a-6-digit-otp-input-and-a-verify-otp-button-call-useverifymanagerotpmutation-on-submit-on-success-save-the-manager-session-and-redirect-to-the-manager-dashboard-display-clear-error-messages-for-wrong-email-invalid-otp-or-expired-otp-the-otp-value-123456-must-never-be-displayed-hinted-pre-filled-or-logged-anywhere-on-screen",
+      "featureTitle": "Rebuild `frontend/src/pages/ManagerLogin.tsx`: implement a two-step OTP flow. Step 1: show an email input (pre-filled with 'sansubasu34@gmail.com') and a 'Send OTP' button; call `useManagerOtpMutation` on submit. Step 2: show a 6-digit OTP input and a 'Verify OTP' button; call `useVerifyManagerOtpMutation` on submit. On success save the manager session and redirect to the Manager Dashboard. Display clear error messages for wrong email, invalid OTP, or expired OTP. The OTP value '123456' must never be displayed, hinted, pre-filled, or logged anywhere on screen.",
+      "files": [
+        "frontend/src/pages/ManagerLogin.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-47"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-rebuild-frontend-src-pages-managerdashboard-tsx-display-four-stats-cards-total-agents-agents-pending-approval-total-applications-applications-pending-review-using-live-counts-from-useagentlistquery-and-useapplicationlistquery-provide-navigation-cards-to-agent-approval-farmer-application-approval-create-agent-account-pages-and-a-logout-button-that-clears-the-manager-session",
+      "featureTitle": "Rebuild `frontend/src/pages/ManagerDashboard.tsx`: display four stats cards — Total Agents, Agents Pending Approval, Total Applications, Applications Pending Review — using live counts from `useAgentListQuery` and `useApplicationListQuery`. Provide navigation cards to Agent Approval, Farmer Application Approval, Create Agent Account pages, and a Logout button that clears the manager session.",
+      "files": [
+        "frontend/src/pages/ManagerDashboard.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-48"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-rebuild-frontend-src-pages-agentapproval-tsx-fetch-all-agents-using-useagentlistquery-and-display-them-in-a-list-table-with-columns-for-name-mobile-email-signup-date-and-status-each-row-has-approve-and-reject-buttons-that-call-useupdateagentstatusmutation-after-any-approve-reject-action-the-agent-list-query-must-be-invalidated-and-the-list-must-refresh-automatically-showing-the-updated-status-include-a-search-filter-input",
+      "featureTitle": "Rebuild `frontend/src/pages/AgentApproval.tsx`: fetch all agents using `useAgentListQuery` and display them in a list/table with columns for Name, Mobile, Email, Signup Date, and Status. Each row has Approve and Reject buttons that call `useUpdateAgentStatusMutation`. After any approve/reject action the agent list query must be invalidated and the list must refresh automatically showing the updated status. Include a search/filter input.",
+      "files": [
+        "frontend/src/pages/AgentApproval.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-49"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-rebuild-frontend-src-pages-farmerapplicationapproval-tsx-fetch-all-applications-using-useapplicationlistquery-and-display-them-in-a-list-table-with-columns-for-acknowledgment-number-farmer-name-agent-name-submission-date-and-status-clicking-a-row-expands-or-navigates-to-a-detail-view-showing-all-farmer-fields-uploaded-document-names-and-approve-reject-buttons-that-call-useupdateapplicationstatusmutation-after-any-action-the-application-list-must-refresh",
+      "featureTitle": "Rebuild `frontend/src/pages/FarmerApplicationApproval.tsx`: fetch all applications using `useApplicationListQuery` and display them in a list/table with columns for Acknowledgment Number, Farmer Name, Agent Name, Submission Date, and Status. Clicking a row expands or navigates to a detail view showing all farmer fields, uploaded document names, and Approve/Reject buttons that call `useUpdateApplicationStatusMutation`. After any action the application list must refresh.",
+      "files": [
+        "frontend/src/pages/FarmerApplicationApproval.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-50"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-rebuild-frontend-src-pages-createagentaccount-tsx-provide-a-form-with-fields-full-name-mobile-number-email-and-password-on-submission-call-usecreateagentbymanagermutation-backend-createagentbymanager-on-success-prominently-display-the-generated-agent-id-and-the-credentials-name-mobile-email-with-a-copy-agent-id-button-display-error-messages-for-duplicate-mobile-email-or-missing-fields",
+      "featureTitle": "Rebuild `frontend/src/pages/CreateAgentAccount.tsx`: provide a form with fields Full Name, Mobile Number, Email, and Password. On submission call `useCreateAgentByManagerMutation` (backend `createAgentByManager`). On success prominently display the generated Agent ID and the credentials (name, mobile, email) with a 'Copy Agent ID' button. Display error messages for duplicate mobile/email or missing fields.",
+      "files": [
+        "frontend/src/pages/CreateAgentAccount.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-51"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-rebuild-frontend-src-components-layout-tsx-with-a-sticky-top-navigation-bar-showing-the-app-name-farmer-ekyc-the-logged-in-user-s-role-badge-and-a-logout-button-apply-the-earthy-green-and-warm-amber-palette-to-the-header-and-footer",
+      "featureTitle": "Rebuild `frontend/src/components/Layout.tsx` with a sticky top navigation bar showing the app name 'Farmer EKYC', the logged-in user's role badge, and a Logout button. Apply the earthy green and warm amber palette to the header and footer.",
+      "files": [
+        "frontend/src/components/Layout.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-52"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-update-frontend-src-index-css-and-frontend-tailwind-config-js-to-define-vivid-saturated-oklch-or-hsl-color-token-values-for-the-earthy-green-primary-and-warm-amber-accent-palette-primary-green-must-be-a-rich-deep-forest-green-e-g-hsl-130-45-28-accent-amber-must-be-a-warm-golden-amber-e-g-hsl-38-92-48-css-custom-properties-must-map-to-clearly-distinguishable-colorful-values-not-near-white-or-near-grey-variants-all-tailwind-utility-classes-referencing-these-tokens-must-produce-visibly-green-and-amber-results",
+      "featureTitle": "Update `frontend/src/index.css` and `frontend/tailwind.config.js` to define vivid, saturated OKLCH or HSL color token values for the earthy green (primary) and warm amber (accent) palette. Primary green must be a rich deep forest green (e.g. hsl(130, 45%, 28%)). Accent amber must be a warm golden amber (e.g. hsl(38, 92%, 48%)). CSS custom properties must map to clearly distinguishable, colorful values — not near-white or near-grey variants. All Tailwind utility classes referencing these tokens must produce visibly green and amber results.",
+      "files": [
+        "frontend/src/index.css",
+        "frontend/tailwind.config.js"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-53"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-apply-the-earthy-green-and-warm-amber-color-palette-consistently-across-every-rebuilt-page-agentsignup-agentlogin-agentdashboard-submitfarmerekyc-acknowledgmentscreen-checkapplicationstatus-managerlogin-managerdashboard-agentapproval-farmerapplicationapproval-createagentaccount-buttons-must-use-green-primary-or-amber-accent-backgrounds-headers-card-borders-section-headings-and-navigation-bars-must-use-the-green-palette-status-badges-for-pending-approved-rejected-must-use-amber-green-red-respectively-the-app-must-look-colorful-and-visually-rich-not-muted-or-monochrome",
+      "featureTitle": "Apply the earthy green and warm amber color palette consistently across every rebuilt page (AgentSignup, AgentLogin, AgentDashboard, SubmitFarmerEKYC, AcknowledgmentScreen, CheckApplicationStatus, ManagerLogin, ManagerDashboard, AgentApproval, FarmerApplicationApproval, CreateAgentAccount). Buttons must use green (primary) or amber (accent) backgrounds. Headers, card borders, section headings, and navigation bars must use the green palette. Status badges for Pending/Approved/Rejected must use amber/green/red respectively. The app must look colorful and visually rich, not muted or monochrome.",
+      "files": [
+        "frontend/src/components/StatusBadge.tsx",
+        "frontend/src/pages/AcknowledgmentScreen.tsx",
+        "frontend/src/pages/AgentApproval.tsx",
+        "frontend/src/pages/AgentDashboard.tsx",
+        "frontend/src/pages/AgentLogin.tsx",
+        "frontend/src/pages/AgentSignup.tsx",
+        "frontend/src/pages/CheckApplicationStatus.tsx",
+        "frontend/src/pages/CreateAgentAccount.tsx",
+        "frontend/src/pages/FarmerApplicationApproval.tsx",
+        "frontend/src/pages/ManagerDashboard.tsx",
+        "frontend/src/pages/ManagerLogin.tsx",
+        "frontend/src/pages/SubmitFarmerEKYC.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-54"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-rebuild-frontend-src-app-tsx-to-set-up-all-routes-correctly-redirects-to-agent-login-agent-login-renders-agentlogin-agent-signup-renders-agentsignup-agent-dashboard-renders-agentdashboard-requires-agent-session-submit-ekyc-renders-submitfarmerekyc-requires-agent-session-acknowledgment-renders-acknowledgmentscreen-requires-agent-session-check-status-renders-checkapplicationstatus-requires-agent-session-manager-login-renders-managerlogin-manager-dashboard-renders-managerdashboard-requires-manager-session-agent-approval-renders-agentapproval-requires-manager-session-application-approval-renders-farmerapplicationapproval-requires-manager-session-create-agent-renders-createagentaccount-requires-manager-session-session-guards-must-redirect-unauthenticated-users-to-the-appropriate-login-page",
+      "featureTitle": "Rebuild `frontend/src/App.tsx` to set up all routes correctly: `/` redirects to `/agent-login`, `/agent-login` renders AgentLogin, `/agent-signup` renders AgentSignup, `/agent-dashboard` renders AgentDashboard (requires agent session), `/submit-ekyc` renders SubmitFarmerEKYC (requires agent session), `/acknowledgment` renders AcknowledgmentScreen (requires agent session), `/check-status` renders CheckApplicationStatus (requires agent session), `/manager-login` renders ManagerLogin, `/manager-dashboard` renders ManagerDashboard (requires manager session), `/agent-approval` renders AgentApproval (requires manager session), `/application-approval` renders FarmerApplicationApproval (requires manager session), `/create-agent` renders CreateAgentAccount (requires manager session). Session guards must redirect unauthenticated users to the appropriate login page.",
+      "files": [
+        "frontend/src/App.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-55"
+      ],
+      "confidence": "high"
+    }
+  ]
+}
